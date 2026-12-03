@@ -117,18 +117,24 @@ public class BigramModel {
         String line;
         while ((line = reader.readLine()) != null) {
             String[] curr_line = line.trim().split("\\s+");
-            for (int i=0; i<curr_line.length; i++){
+            for (int i=0; i<curr_line.length - 1; i++){
                 String first = normalizeWord(curr_line[i]);
-                String second = curr_line[i+1];
-                if (findIndex(vocabulary, first) != -1 && findIndex(vocabulary, second) != -1)
-                    Counts[i][i+1] ++1;
-
-
+                String second = normalizeWord(curr_line[i+1]);
+                if (first == null || second == null) {
+                    continue;
+                }
+                int x = findIndex(vocabulary, first);
+                int y = findIndex(vocabulary, second);
+                if (x != -1 && y != -1) {
+                    Counts[x][y]++;
+                }
             }
-
-
-        return null;
+        }
+        reader.close();
+        return Counts;
     }
+    
+
 
     /*
      * @pre: the method initModel was called (the language model is initialized)
