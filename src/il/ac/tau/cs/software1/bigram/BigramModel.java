@@ -3,6 +3,7 @@ package il.ac.tau.cs.software1.bigram;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.util.Locale;
 
 public class BigramModel {
@@ -81,31 +82,51 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        java.util.LinkedHashSet<String> vocabulary = new java.util.LinkedHashSet<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
-            String currLine;
-            while ((currLine = reader.readLine()) != null
-                    && vocabulary.size() < MAX_VOCABULARY_SIZE) {
-                for (String token : currLine.split("\\s+")) {
-                    String normalized = normalizeWord(token);
-                    if (normalized != null) {
-                        vocabulary.add(normalized);
-                        if (vocabulary.size() == MAX_VOCABULARY_SIZE) {
-                            break;
-                        }
-                    }
+        String[] Vocabulary = new String[MAX_VOCABULARY_SIZE];
+        int index = 0;
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] tokens = line.trim().split("\\s+");
+            for (String token: tokens){
+                String word = normalizeWord(token);
+                if (word != null && index != MAX_VOCABULARY_SIZE && findIndex(Vocabulary, word) == ELEMENT_NOT_FOUND) {
+                    Vocabulary[index] = word;
+                    index++;
                 }
             }
+            }
+        reader.close();
+    
+
+        String[] result = new String[index];
+        for (int i = 0; i<index; i++){
+            result[i] = Vocabulary[i];
         }
-        return vocabulary.toArray(new String[0]);
+        return result;
     }
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2 
+        int n = vocabulary.length;
+        int[][] Counts = new int[n][n];
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] curr_line = line.trim().split("\\s+");
+            for (int i=0; i<curr_line.length; i++){
+                String first = normalizeWord(curr_line[i]);
+                String second = curr_line[i+1];
+                if (findIndex(vocabulary, first) != -1 && findIndex(vocabulary, second) != -1)
+                    Counts[i][i+1] ++1;
+
+
+            }
+
+
         return null;
     }
 
