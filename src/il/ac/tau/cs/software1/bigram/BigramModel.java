@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.lang.reflect.Array;
 import java.util.Locale;
 
+import javax.print.DocFlavor.STRING;
+
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
     public static final String VOC_FILE_SUFFIX = ".voc";
@@ -166,7 +168,28 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader reader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        String line = reader.readLine();
+        String[] parts = line.trim().split("\\s+");
+        int n = Integer.parseInt(parts[0]);
+        String[] vocab = new String[n];
+       for (int i=0; i<n; i++){
+        String curr_line = reader.readLine();
+        String[] parts2 = curr_line.split(",",2);
+        vocab[Integer.parseInt(parts2[0])] = parts2[1];
+       }
+       mVocabulary = vocab; 
+       reader.close();
+
+       BufferedReader reader2 = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+       int[][] counts = new int[n][n];
+       String line2;
+       while ((line2 = reader2.readLine()) != null) {
+        String[] parts2 = line2.trim().split("[,:]");
+        counts[Integer.parseInt(parts2[0])][Integer.parseInt(parts2[1])] = Integer.parseInt(parts2[2]);
+       }
+       mBigramCounts = counts;
+       reader2.close();
     }
 
     /*
