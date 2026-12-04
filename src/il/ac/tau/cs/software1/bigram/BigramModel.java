@@ -26,16 +26,16 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
      * into the form in which it is stored in the vocabulary:
-     *   - a token with at least one English letter  -> the token in lowercase
-     *   - a token made only of digits (an integer)  -> SOME_NUM
-     *   - anything else is not a legal word         -> null
+     * - a token with at least one English letter -> the token in lowercase
+     * - a token made only of digits (an integer) -> SOME_NUM
+     * - anything else is not a legal word -> null
      *
      * @pre: token != null
      */
@@ -62,6 +62,7 @@ public class BigramModel {
 
     /*
      * @pre: vocabulary != null
+     * 
      * @post: $ret = the index of word in vocabulary, or ELEMENT_NOT_FOUND if
      * word is null or does not appear in it
      */
@@ -77,12 +78,13 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
+     * 
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
@@ -92,19 +94,18 @@ public class BigramModel {
         String line;
         while ((line = reader.readLine()) != null) {
             String[] tokens = line.trim().split("\\s+");
-            for (String token: tokens){
+            for (String token : tokens) {
                 String word = normalizeWord(token);
                 if (word != null && index != MAX_VOCABULARY_SIZE && findIndex(Vocabulary, word) == ELEMENT_NOT_FOUND) {
                     Vocabulary[index] = word;
                     index++;
                 }
             }
-            }
+        }
         reader.close();
-    
 
         String[] result = new String[index];
-        for (int i = 0; i<index; i++){
+        for (int i = 0; i < index; i++) {
             result[i] = Vocabulary[i];
         }
         return result;
@@ -112,24 +113,25 @@ public class BigramModel {
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
+     * 
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2 
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
         int n = vocabulary.length;
         int[][] Counts = new int[n][n];
         BufferedReader reader = new BufferedReader(new FileReader(fileName));
         String line;
         while ((line = reader.readLine()) != null) {
             String[] curr_line = line.trim().split("\\s+");
-            for (int i=0; i<curr_line.length - 1; i++){
+            for (int i = 0; i < curr_line.length - 1; i++) {
                 String first = normalizeWord(curr_line[i]);
-                String second = normalizeWord(curr_line[i+1]);
+                String second = normalizeWord(curr_line[i + 1]);
                 if (first == null || second == null) {
                     continue;
                 }
                 int x = findIndex(vocabulary, first);
                 int y = findIndex(vocabulary, second);
-                if (x != -1 && y != -1) {
+                if (x != ELEMENT_NOT_FOUND && y != ELEMENT_NOT_FOUND) {
                     Counts[x][y]++;
                 }
             }
@@ -137,25 +139,24 @@ public class BigramModel {
         reader.close();
         return Counts;
     }
-    
-
 
     /*
      * @pre: the method initModel was called (the language model is initialized)
+     * 
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
         BufferedWriter writer = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX));
         writer.write(mVocabulary.length + " words" + "\n");
-        for (int i=0 ; i<mVocabulary.length ;i++){
+        for (int i = 0; i < mVocabulary.length; i++) {
             writer.write(i + "," + mVocabulary[i] + "\n");
         }
         writer.close();
 
         BufferedWriter writer2 = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
         int n = mVocabulary.length;
-        for(int i=0; i<n ; i++){
-            for (int j=0; j<n ; j++){
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
                 if (mBigramCounts[i][j] != 0) {
                     writer2.write(i + "," + j + ":" + mBigramCounts[i][j] + "\n");
                 }
@@ -173,45 +174,65 @@ public class BigramModel {
         String[] parts = line.trim().split("\\s+");
         int n = Integer.parseInt(parts[0]);
         String[] vocab = new String[n];
-       for (int i=0; i<n; i++){
-        String curr_line = reader.readLine();
-        String[] parts2 = curr_line.split(",",2);
-        vocab[Integer.parseInt(parts2[0])] = parts2[1];
-       }
-       mVocabulary = vocab; 
-       reader.close();
+        for (int i = 0; i < n; i++) {
+            String curr_line = reader.readLine();
+            String[] parts2 = curr_line.split(",", 2);
+            vocab[Integer.parseInt(parts2[0])] = parts2[1];
+        }
+        mVocabulary = vocab;
+        reader.close();
 
-       BufferedReader reader2 = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
-       int[][] counts = new int[n][n];
-       String line2;
-       while ((line2 = reader2.readLine()) != null) {
-        String[] parts2 = line2.trim().split("[,:]");
-        counts[Integer.parseInt(parts2[0])][Integer.parseInt(parts2[1])] = Integer.parseInt(parts2[2]);
-       }
-       mBigramCounts = counts;
-       reader2.close();
+        BufferedReader reader2 = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        int[][] counts = new int[n][n];
+        String line2;
+        while ((line2 = reader2.readLine()) != null) {
+            String[] parts2 = line2.trim().split("[,:]");
+            counts[Integer.parseInt(parts2[0])][Integer.parseInt(parts2[1])] = Integer.parseInt(parts2[2]);
+        }
+        mBigramCounts = counts;
+        reader2.close();
     }
 
     /*
      * @pre: sentence is in lowercase
+     * 
      * @pre: the method initModel was called (the language model is initialized)
+     * 
      * @pre: each two words in the sentence are separated with a single space
-     * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
+     * 
+     * @post: if sentence is probable, according to the model, $ret = true, else,
+     * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty())
+            return true;
+        String[] words = sentence.split(" ");
+        if (words.length == 1 && findIndex(mVocabulary, words[0]) == ELEMENT_NOT_FOUND)
+            return false;
+        if (words.length == 1 && findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND)
+            return true;
+        for (int i = 0; i < words.length - 1; i++) {
+            int first = findIndex(mVocabulary, words[i]);
+            int second = findIndex(mVocabulary, words[i + 1]);
+            if (first == ELEMENT_NOT_FOUND || second == ELEMENT_NOT_FOUND || mBigramCounts[first][second] == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    ///////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
+     * 
      * @pre: the method initModel was called (the language model is initialized)
-     * @post: $ret = -1 if word is not in vocabulary, otherwise $ret = the index of word in vocabulary
+     * 
+     * @post: $ret = -1 if word is not in vocabulary, otherwise $ret = the index of
+     * word in vocabulary
      */
     public int getWordIndex(String word) {
         return findIndex(mVocabulary, word);
@@ -219,8 +240,11 @@ public class BigramModel {
 
     /*
      * @pre: word1, word2 are in lowercase
+     * 
      * @pre: the method initModel was called (the language model is initialized)
-     * @post: $ret = the count for the bigram <word1, word2>. if one of the words does not
+     * 
+     * @post: $ret = the count for the bigram <word1, word2>. if one of the words
+     * does not
      * exist in the vocabulary, $ret = 0
      */
     public int getBigramCount(String word1, String word2) {
@@ -234,8 +258,11 @@ public class BigramModel {
 
     /*
      * @pre: word is in lowercase, and is in mVocabulary
+     * 
      * @pre: the method initModel was called (the language model is initialized)
-     * @post: $ret = the word with the lowest vocabulary index that appears most frequently after word
+     * 
+     * @post: $ret = the word with the lowest vocabulary index that appears most
+     * frequently after word
      * (if a bigram starting with word was never seen, $ret will be null)
      */
     public String getMostFrequentProceeding(String word) {
@@ -251,7 +278,9 @@ public class BigramModel {
 
     /*
      * @pre: arr1.length = arr2.length
-     * @post: if arr1 or arr2 are only filled with zeros, $ret = -1, otherwise calculates CosineSim
+     * 
+     * @post: if arr1 or arr2 are only filled with zeros, $ret = -1, otherwise
+     * calculates CosineSim
      */
     public static double calcCosineSim(int[] arr1, int[] arr2) {
         double dot = 0;
@@ -270,8 +299,11 @@ public class BigramModel {
 
     /*
      * @pre: word is in vocabulary
+     * 
      * @pre: the method initModel was called (the language model is initialized)
-     * @post: $ret = w implies that w is the word with the largest cosineSimilarity(vector for word, vector for w)
+     * 
+     * @post: $ret = w implies that w is the word with the largest
+     * cosineSimilarity(vector for word, vector for w)
      * among all the other words in vocabulary (the lowest index wins a tie)
      */
     public String getClosestWord(String word) {
